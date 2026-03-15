@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Big Heart Home Care</title>
+<meta name="theme-color" content="#173a72">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Big Heart Home Care">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  --navy:#173a72; --navy2:#214a8a; --red:#c9252d; --bg:#f4f7fb;
+  --card:#fff; --line:#d9e1ef; --text:#213247; --muted:#6b7a90;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+.top{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:16px;position:sticky;top:0;z-index:10}
+.wrap{max-width:1050px;margin:auto;padding:0 14px}
+.brand{display:flex;gap:14px;align-items:center}
+.brand img{width:90px;height:auto;display:block;background:#fff;border-radius:14px;padding:6px}
+.brand h1{margin:0;font-size:28px}
+.brand p{margin:4px 0 0;color:#e7eef9}
+.install{margin-top:10px;font-size:13px;color:#e7eef9}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button{border:none;border-radius:10px;padding:12px 14px;font-weight:700;cursor:pointer}
+.btn-red{background:var(--red);color:#fff}
+.btn-white{background:#fff;color:var(--navy)}
+.layout{max-width:1050px;margin:18px auto;padding:0 14px;display:grid;grid-template-columns:1fr 320px;gap:16px}
+@media (max-width:920px){.layout{grid-template-columns:1fr}.brand h1{font-size:24px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 6px 18px rgba(30,45,75,.06)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #cfd8e6;font-size:15px;background:#fff}
+textarea{min-height:94px;resize:vertical}
+.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 12px}
+@media (max-width:650px){.checks{grid-template-columns:1fr}}
+.check{display:flex;align-items:center;gap:8px;background:#fafcff;border:1px solid var(--line);border-radius:10px;padding:10px}
+.check input{width:18px;height:18px}
+.helper{font-size:13px;color:var(--muted);margin-top:4px}
+.box{background:#fafcff;border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap}
+.footer{text-align:center;background:var(--navy);color:#fff;padding:18px;margin-top:20px}
+#pdfReport{display:none}
+
+/* Reworked report header: logo gets its own row so it can't look cut off */
+.pdf-page{background:#fff;color:#111;max-width:860px;margin:auto;padding:30px}
+.pdf-header{
+  border-bottom:2px solid #173a72;
+  padding-bottom:14px;
+  margin-bottom:18px;
+}
+.pdf-title{font-size:26px;font-weight:700;color:#173a72}
+.pdf-sub{font-size:13px;color:#444;margin-top:4px}
+.pdf-logo-row{
+  margin-top:14px;
+  display:flex;
+  justify-content:center;
+}
+.pdf-logo{
+  width:280px;
+  max-width:100%;
+  height:auto;
+  display:block;
+}
+.pdf-section{margin-top:18px}
+.pdf-section h3{margin:0 0 8px;color:#173a72;font-size:18px;border-bottom:1px solid #d9e1ef;padding-bottom:5px}
+.pdf-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.pdf-item{font-size:14px;line-height:1.5}
+.pdf-item strong{display:inline-block;min-width:155px}
+ul.pdf-list{margin:0;padding-left:18px}
+@media print{
+  body{background:#fff}
+  .top,.layout,.footer{display:none !important}
+  #pdfReport{display:block !important}
+  .pdf-page{padding:0;max-width:none}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <div class="brand">
+      <img src="logo-original.jpg" alt="Big Heart Home Care logo">
+      <div>
+        <h1>Big Heart Home Care</h1>
+        <p>Mobile caregiver charting with auto shift notes and PDF reports</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-white" type="button" id="saveBtn">Save Entry</button>
+      <button class="btn-white" type="button" id="autoNoteBtn">Generate Shift Note</button>
+      <button class="btn-red" type="button" id="pdfBtn">Generate PDF Shift Report</button>
+      <button class="btn-white" type="button" id="printBtn">Print / Save PDF</button>
+    </div>
+    <div class="install">On iPhone: open in Safari, tap Share, then Add to Home Screen.</div>
+  </div>
+</div>
+
+<div class="layout">
+  <main>
+    <section class="card">
+      <h2>Shift Documentation</h2>
+      <div class="helper">The app can automatically write a charting note and build a printable PDF shift report.</div>
+      <div class="grid" style="margin-top:14px">
+        <div><label>Client Name</label><input id="clientName"></div>
+        <div><label>Caregiver Name</label><input id="caregiverName"></div>
+        <div><label>Date</label><input type="date" id="date"></div>
+        <div>
+          <label>Shift Type</label>
+          <select id="shiftType">
+            <option value="">Select</option>
+            <option>Morning</option><option>Day</option><option>Evening</option><option>Night</option><option>PRN</option>
+          </select>
+        </div>
+        <div><label>Shift Start</label><input type="time" id="shiftStart"></div>
+        <div><label>Shift End</label><input type="time" id="shiftEnd"></div>
+        <div><label>Primary Condition / Diagnosis</label><input id="diagnosis"></div>
+        <div><label>Pain Level (0–10)</label><input type="number" min="0" max="10" id="painLevel"></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+      <h2>ADLs / Care Provided</h2>
+      <div class="checks" id="adlList"></div>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+      <h2>Nutrition / Intake</h2>
+      <div class="grid">
+        <div>
+          <label>Meal Intake</label>
+          <select id="mealIntake">
+            <option value="">Select</option>
+            <option>100%</option><option>75%</option><option>50%</option><option>25%</option><option>Refused</option>
+          </select>
+        </div>
+        <div><label>Fluid Intake (oz)</label><input type="number" id="fluidIntake"></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+      <h2>Notes</h2>
+      <label>Observations</label>
+      <textarea id="observations"></textarea>
+
+      <label>Shift Narrative</label>
+      <textarea id="shiftNarrative"></textarea>
+
+      <label>Incident Details</label>
+      <textarea id="incidentDetails"></textarea>
+
+      <label>Follow-Up Needed</label>
+      <textarea id="followUpNeeded"></textarea>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+      <h2>Supervisor Report</h2>
+      <div class="grid">
+        <div><label>Supervisor / Nurse Name</label><input id="supervisorName"></div>
+        <div>
+          <label>Report Priority</label>
+          <select id="reportPriority">
+            <option value="">Select</option>
+            <option>Routine</option><option>Same Day</option><option>Urgent</option>
+          </select>
+        </div>
+      </div>
+      <label>Supervisor Report Summary</label>
+      <textarea id="supervisorSummary"></textarea>
+      <label>Caregiver Signature</label>
+      <input id="caregiverSignature">
+    </section>
+  </main>
+
+  <aside>
+    <section class="card">
+      <h3>Auto Shift Note Preview</h3>
+      <div class="box" id="notePreview">No shift note generated yet.</div>
+    </section>
+    <section class="card" style="margin-top:16px">
+      <h3>PDF Report Preview</h3>
+      <div class="box" id="reportPreview">No PDF report generated yet.</div>
+    </section>
+  </aside>
+</div>
+
+<div id="pdfReport">
+  <div class="pdf-page">
+    <div class="pdf-header">
+      <div class="pdf-title">Shift Report</div>
+      <div class="pdf-sub">Big Heart Home Care</div>
+      <div class="pdf-logo-row">
+        <img class="pdf-logo" src="logo-original.jpg" alt="Big Heart Home Care logo">
+      </div>
+    </div>
+
+    <div class="pdf-section">
+      <h3>Overview</h3>
+      <div class="pdf-grid">
+        <div class="pdf-item"><strong>Client Name:</strong> <span id="pdfClientName"></span></div>
+        <div class="pdf-item"><strong>Caregiver Name:</strong> <span id="pdfCaregiverName"></span></div>
+        <div class="pdf-item"><strong>Date:</strong> <span id="pdfDate"></span></div>
+        <div class="pdf-item"><strong>Shift Type:</strong> <span id="pdfShiftType"></span></div>
+        <div class="pdf-item"><strong>Shift Time:</strong> <span id="pdfShiftTime"></span></div>
+        <div class="pdf-item"><strong>Diagnosis:</strong> <span id="pdfDiagnosis"></span></div>
+        <div class="pdf-item"><strong>Pain Level:</strong> <span id="pdfPainLevel"></span></div>
+      </div>
+    </div>
+
+    <div class="pdf-section">
+      <h3>ADLs / Care Provided</h3>
+      <ul class="pdf-list" id="pdfAdls"></ul>
+    </div>
+
+    <div class="pdf-section">
+      <h3>Nutrition / Intake</h3>
+      <div class="pdf-grid">
+        <div class="pdf-item"><strong>Meal Intake:</strong> <span id="pdfMealIntake"></span></div>
+        <div class="pdf-item"><strong>Fluid Intake:</strong> <span id="pdfFluidIntake"></span></div>
+      </div>
+    </div>
+
+    <div class="pdf-section">
+      <h3>Clinical Notes</h3>
+      <div class="pdf-item"><strong>Observations:</strong> <span id="pdfObservations"></span></div>
+      <div class="pdf-item"><strong>Shift Narrative:</strong> <span id="pdfShiftNarrative"></span></div>
+      <div class="pdf-item"><strong>Incident Details:</strong> <span id="pdfIncidentDetails"></span></div>
+      <div class="pdf-item"><strong>Follow-Up Needed:</strong> <span id="pdfFollowUpNeeded"></span></div>
+    </div>
+
+    <div class="pdf-section">
+      <h3>Supervisor Report</h3>
+      <div class="pdf-grid">
+        <div class="pdf-item"><strong>Supervisor / Nurse:</strong> <span id="pdfSupervisorName"></span></div>
+        <div class="pdf-item"><strong>Priority:</strong> <span id="pdfReportPriority"></span></div>
+      </div>
+      <div class="pdf-item"><strong>Summary:</strong> <span id="pdfSupervisorSummary"></span></div>
+      <div class="pdf-item"><strong>Caregiver Signature:</strong> <span id="pdfCaregiverSignature"></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  Big Heart Home Care<br>
+  Call/Text: 405-892-8469<br>
+  Email: bhhc@bighearthomecare.net<br>
+  Website: www.bighearthomecare.net
+</div>
+
+<script>
+const ADLS = ["Bathing","Grooming","Dressing","Toileting","Peri Care","Brief Change","Shower","Oral Care","Meal Prep","Feeding Assistance","Medication Reminder","Transfers","Ambulation","Repositioning","ROM Exercises","Light Housekeeping","Laundry","Companionship","Transportation"];
+const STORAGE_KEY = "bhhc_shift_report_logo_reworked_last";
+const adlList = document.getElementById("adlList");
+ADLS.forEach((item, i) => {
+  adlList.insertAdjacentHTML("beforeend", `<label class="check"><input type="checkbox" data-name="${item}" id="adl_${i}"><span>${item}</span></label>`);
+});
+
+function val(id){ return document.getElementById(id).value.trim(); }
+function selectedAdls(){
+  return [...document.querySelectorAll('#adlList input[type="checkbox"]')].filter(x => x.checked).map(x => x.dataset.name);
+}
+function textOrDash(v){ return v && String(v).trim() ? String(v).trim() : "—"; }
+
+function buildAutoNote(){
+  const client = val("clientName") || "client";
+  const caregiver = val("caregiverName") || "caregiver";
+  const shiftType = val("shiftType");
+  const shiftStart = val("shiftStart");
+  const shiftEnd = val("shiftEnd");
+  const diagnosis = val("diagnosis");
+  const pain = val("painLevel");
+  const meal = val("mealIntake");
+  const fluids = val("fluidIntake");
+  const obs = val("observations");
+  const incident = val("incidentDetails");
+  const follow = val("followUpNeeded");
+  const adls = selectedAdls();
+
+  const parts = [];
+  parts.push(`${caregiver} provided ${shiftType ? shiftType.toLowerCase() + " " : ""}care for ${client}${shiftStart || shiftEnd ? " from " + [shiftStart || "", shiftEnd ? "to " + shiftEnd : ""].join(" ").trim() : ""}.`);
+  if (diagnosis) parts.push(`Primary diagnosis/condition documented as ${diagnosis}.`);
+  if (adls.length) parts.push(`Care provided included ${adls.join(", ")}.`);
+  if (meal || fluids) {
+    let intake = [];
+    if (meal) intake.push(`meal intake was ${meal}`);
+    if (fluids) intake.push(`fluid intake was ${fluids} oz`);
+    parts.push(`During the shift, ${intake.join(" and ")}.`);
+  }
+  if (pain) parts.push(`Pain level reported/documented as ${pain}/10.`);
+  if (obs) parts.push(`Observations: ${obs}`);
+  if (incident) parts.push(`Incident details: ${incident}`);
+  if (follow) parts.push(`Follow-up needed: ${follow}`);
+  const note = parts.join(" ");
+  document.getElementById("shiftNarrative").value = note;
+  document.getElementById("notePreview").textContent = note || "No shift note generated yet.";
+  return note;
+}
+
+function buildPdfReport(){
+  const adls = selectedAdls();
+  const shiftTime = [val("shiftStart"), val("shiftEnd")].filter(Boolean).join(" to ") || "—";
+  const reportText = [
+    "SHIFT REPORT",
+    "Client: " + textOrDash(val("clientName")),
+    "Caregiver: " + textOrDash(val("caregiverName")),
+    "Date: " + textOrDash(val("date")),
+    "Shift Type: " + textOrDash(val("shiftType")),
+    "Shift Time: " + shiftTime,
+    "Diagnosis: " + textOrDash(val("diagnosis")),
+    "Pain Level: " + textOrDash(val("painLevel")),
+    "",
+    "ADLs / Care Provided: " + (adls.length ? adls.join(", ") : "None selected"),
+    "Meal Intake: " + textOrDash(val("mealIntake")),
+    "Fluid Intake: " + (val("fluidIntake") ? val("fluidIntake") + " oz" : "—"),
+    "",
+    "Observations: " + textOrDash(val("observations")),
+    "Shift Narrative: " + textOrDash(val("shiftNarrative")),
+    "Incident Details: " + textOrDash(val("incidentDetails")),
+    "Follow-Up Needed: " + textOrDash(val("followUpNeeded")),
+    "",
+    "Supervisor / Nurse: " + textOrDash(val("supervisorName")),
+    "Priority: " + textOrDash(val("reportPriority")),
+    "Supervisor Summary: " + textOrDash(val("supervisorSummary")),
+    "Caregiver Signature: " + textOrDash(val("caregiverSignature"))
+  ].join("\n");
+  document.getElementById("reportPreview").textContent = reportText;
+
+  document.getElementById("pdfClientName").textContent = textOrDash(val("clientName"));
+  document.getElementById("pdfCaregiverName").textContent = textOrDash(val("caregiverName"));
+  document.getElementById("pdfDate").textContent = textOrDash(val("date"));
+  document.getElementById("pdfShiftType").textContent = textOrDash(val("shiftType"));
+  document.getElementById("pdfShiftTime").textContent = shiftTime;
+  document.getElementById("pdfDiagnosis").textContent = textOrDash(val("diagnosis"));
+  document.getElementById("pdfPainLevel").textContent = textOrDash(val("painLevel"));
+
+  const pdfAdls = document.getElementById("pdfAdls");
+  pdfAdls.innerHTML = "";
+  (adls.length ? adls : ["None selected"]).forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    pdfAdls.appendChild(li);
+  });
+
+  document.getElementById("pdfMealIntake").textContent = textOrDash(val("mealIntake"));
+  document.getElementById("pdfFluidIntake").textContent = val("fluidIntake") ? val("fluidIntake") + " oz" : "—";
+  document.getElementById("pdfObservations").textContent = textOrDash(val("observations"));
+  document.getElementById("pdfShiftNarrative").textContent = textOrDash(val("shiftNarrative"));
+  document.getElementById("pdfIncidentDetails").textContent = textOrDash(val("incidentDetails"));
+  document.getElementById("pdfFollowUpNeeded").textContent = textOrDash(val("followUpNeeded"));
+  document.getElementById("pdfSupervisorName").textContent = textOrDash(val("supervisorName"));
+  document.getElementById("pdfReportPriority").textContent = textOrDash(val("reportPriority"));
+  document.getElementById("pdfSupervisorSummary").textContent = textOrDash(val("supervisorSummary"));
+  document.getElementById("pdfCaregiverSignature").textContent = textOrDash(val("caregiverSignature"));
+}
+
+function saveEntry(){
+  const data = {
+    clientName: val("clientName"),
+    caregiverName: val("caregiverName"),
+    date: val("date"),
+    shiftType: val("shiftType"),
+    shiftStart: val("shiftStart"),
+    shiftEnd: val("shiftEnd"),
+    diagnosis: val("diagnosis"),
+    painLevel: val("painLevel"),
+    adls: selectedAdls(),
+    mealIntake: val("mealIntake"),
+    fluidIntake: val("fluidIntake"),
+    observations: val("observations"),
+    shiftNarrative: val("shiftNarrative"),
+    incidentDetails: val("incidentDetails"),
+    followUpNeeded: val("followUpNeeded"),
+    supervisorName: val("supervisorName"),
+    reportPriority: val("reportPriority"),
+    supervisorSummary: val("supervisorSummary"),
+    caregiverSignature: val("caregiverSignature"),
+    savedAt: new Date().toISOString()
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  alert("Entry saved on this device.");
+}
+
+function loadSaved(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return;
+  const data = JSON.parse(raw);
+  ["clientName","caregiverName","date","shiftType","shiftStart","shiftEnd","diagnosis","painLevel","mealIntake","fluidIntake","observations","shiftNarrative","incidentDetails","followUpNeeded","supervisorName","reportPriority","supervisorSummary","caregiverSignature"].forEach(id => {
+    if (data[id] !== undefined) document.getElementById(id).value = data[id];
+  });
+  document.querySelectorAll('#adlList input[type="checkbox"]').forEach(cb => {
+    cb.checked = (data.adls || []).includes(cb.dataset.name);
+  });
+  if (data.shiftNarrative) document.getElementById("notePreview").textContent = data.shiftNarrative;
+}
+
+document.getElementById("saveBtn").addEventListener("click", saveEntry);
+document.getElementById("autoNoteBtn").addEventListener("click", () => {
+  buildAutoNote();
+  buildPdfReport();
+});
+document.getElementById("pdfBtn").addEventListener("click", () => {
+  if (!val("shiftNarrative")) buildAutoNote();
+  buildPdfReport();
+  alert("PDF shift report is ready. Tap Print / Save PDF.");
+});
+document.getElementById("printBtn").addEventListener("click", () => {
+  if (!val("shiftNarrative")) buildAutoNote();
+  buildPdfReport();
+  window.print();
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+loadSaved();
+buildPdfReport();
+</script>
+</body>
+</html>
